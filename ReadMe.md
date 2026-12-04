@@ -6,7 +6,7 @@ Capstone Project Mata Kuliah Pembelajaran Mesin, **Kelompok 2**.
 
 | Akun | Nama Orang |
 |---|---|
-| _(isi akun GitHub)_ | Sandy Fauzi Amrulloh |
+| SandyFauzi | Sandy Fauzi Amrulloh |
 | _(isi akun GitHub)_ | Alif Aulia Rahman |
 | _(isi akun GitHub)_ | Renita |
 | _(isi akun GitHub)_ | Naila Tiara Sapariani |
@@ -20,6 +20,8 @@ Memprediksi ketinggian air di masa depan pada ketiga tangki (`h1_m`, `h2_m`, `h3
 | File | Keterangan |
 |---|---|
 | `Prediksi_Ketinggian_Air_3_Tangki.ipynb` | Notebook utama: EDA, desain model, training, evaluasi, dan penjelasan tiap langkah |
+| `program/PINN.ipynb` | Notebook pengembangan mandiri PINN (sapuan λ, Hard IC, L-BFGS, dan konsistensi fisika) |
+| `data/Three_Tank_System_Clean.csv` | Dataset bersih hasil penghapusan 165 baris `NaN` untuk `program/PINN.ipynb` |
 | `Three Tank System.csv` | Dataset |
 | `results/metrik_uji.csv` | Metrik data uji per model, seed, dan tangki |
 | `requirements.txt` | Library yang dipakai |

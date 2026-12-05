@@ -7,7 +7,7 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 | Akun | Nama Orang |
 |---|---|
 | `SandyFauzi` | Sandy Fauzi Amrulloh |
-| _(belum diisi)_ | Alif Aulia Rahman |
+| `alif24003` | Alif Aulia Rahman |
 | _(belum diisi)_ | Renita |
 | _(belum diisi)_ | Naila Tiara Sapariani |
 
@@ -16,9 +16,11 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 | File | Keterangan |
 |---|---|
 | `Prediksi_Ketinggian_Air_3_Tangki.ipynb` | Notebook utama kelompok untuk analisis data, perbandingan model, dan evaluasi |
+| `DNN.ipynb` | Notebook pengembangan model Dense Neural Network (DNN), pemilihan hyperparameter multi-seed, dan perbandingan dengan LSTM |
 | `PINN.ipynb` | Notebook pengembangan model Physics-Informed Neural Network (PINN) |
 | `Three Tank System.csv` | Dataset mentah simulasi sistem tiga tangki |
 | `Three_Tank_System_Clean.csv` | Dataset bersih yang sudah dibuang baris kosongnya |
+| `results/metrik_dnn.csv` | Metrik evaluasi multi-seed data uji untuk model DNN dan pembanding LSTM |
 
 ## Gambaran Umum Pengerjaan
 

@@ -21,7 +21,7 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 | `PINN.ipynb` | Notebook pengembangan model Physics-Informed Neural Network (PINN) |
 | `Three Tank System.csv` | Dataset mentah simulasi sistem tiga tangki |
 | `Three_Tank_System_Clean.csv` | Dataset bersih yang sudah dibuang baris kosongnya |
-| `results/metrik_ml_tradisional.csv` | Metrik evaluasi data uji untuk 5 model Machine Learning Tradisional pada S1 dan S2 |
+| `results/metrik_ml_tradisional.csv` | Metrik evaluasi data uji untuk 5 model Machine Learning Tradisional |
 | `results/metrik_dnn.csv` | Metrik evaluasi multi-seed data uji untuk model DNN dan pembanding LSTM |
 
 ## Gambaran Umum Pengerjaan

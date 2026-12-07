@@ -30,7 +30,7 @@ Secara garis besar, masukan yang dipakai pada proyek ini adalah waktu serta daya
 
 1. **Pemeriksaan dan Pembersihan Data**: mengecek isi dataset mentah, menangani nilai kosong (`NaN`), lalu memahami pola dinamika tiap tangki terhadap perubahan daya pompa.
 2. **Pemodelan dan Perbandingan**: membandingkan minimal tiga kategori model sesuai instruksi proyek, yaitu:
-   - **Machine Learning Tradisional** (seperti Polynomial Regression, Random Forest, atau pembanding lain yang diuji).
+   - **Machine Learning Tradisional** (`ML_tradisional.ipynb`): membandingkan 5 model teratas, yaitu **ARX-Poly** (model autoregresif khusus *time series* yang memprediksi laju perubahan masing-masing tangki secara rekursif), **Polynomial Ridge**, **SVR** (kernel polinomial), **KNN**, dan **Gradient Boosting**. Pemilihan kelima model ini didasarkan pada karakter data sistem tiga tangki yang berupa deret waktu kontinu dan halus: pendekatan autoregresif, polinomial, dan kernel polinomial mampu menangkap interaksi waktu–pompa serta meneruskan tren secara halus, sementara KNN dan Gradient Boosting digunakan sebagai pembanding berbasis jarak dan *ensemble* pohon (menggantikan *Random Forest* yang kurang cocok untuk ekstrapolasi tren kontinu, serta tidak memakai *K-Means* karena merupakan metode *clustering* dan bukan regresi *multi-output*).
    - **Neural Network** (Dense Neural Network).
    - **Physics-Informed Neural Network (PINN)** yang menggabungkan data dengan persamaan konservasi massa, hukum Torricelli, dan kondisi awal sistem melalui *automatic differentiation*.
 3. **Evaluasi**: membandingkan akurasi prediksi serta konsistensi fisika dari masing-masing kategori model pada skenario pengujian yang ditetapkan.

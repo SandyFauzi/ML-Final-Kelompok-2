@@ -9,17 +9,19 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 | `SandyFauzi` | Sandy Fauzi Amrulloh |
 | `alif24003` | Alif Aulia Rahman |
 | _(belum diisi)_ | Renita |
-| _(belum diisi)_ | Naila Tiara Sapariani |
+| `nailasapariani` | Naila Tiara Sapariani |
 
 ## Isi Repository
 
 | File | Keterangan |
 |---|---|
 | `Prediksi_Ketinggian_Air_3_Tangki.ipynb` | Notebook utama kelompok untuk analisis data, perbandingan model, dan evaluasi |
+| `ML_tradisional.ipynb` | Notebook pengembangan dan komparasi 5 model Machine Learning Tradisional (ARX-Poly, Polynomial Ridge, SVR, KNN, dan Gradient Boosting) |
 | `DNN.ipynb` | Notebook pengembangan model Dense Neural Network (DNN), pemilihan hyperparameter multi-seed, dan perbandingan dengan LSTM |
 | `PINN.ipynb` | Notebook pengembangan model Physics-Informed Neural Network (PINN) |
 | `Three Tank System.csv` | Dataset mentah simulasi sistem tiga tangki |
 | `Three_Tank_System_Clean.csv` | Dataset bersih yang sudah dibuang baris kosongnya |
+| `results/metrik_ml_tradisional.csv` | Metrik evaluasi data uji untuk 5 model Machine Learning Tradisional pada S1 dan S2 |
 | `results/metrik_dnn.csv` | Metrik evaluasi multi-seed data uji untuk model DNN dan pembanding LSTM |
 
 ## Gambaran Umum Pengerjaan

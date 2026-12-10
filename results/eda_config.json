@@ -1,0 +1,49 @@
+{
+  "clean_csv": "Three_Tank_System_Clean.csv",
+  "target_cols": [
+    "h1_m",
+    "h2_m",
+    "h3_m"
+  ],
+  "pump_cols": [
+    "Pump1_PWM",
+    "Pump2_PWM"
+  ],
+  "time_col": "Time_s",
+  "trial_col": "Trial_ID",
+  "t_max": 60.0,
+  "initial_height_m": 0.1,
+  "s1_split": {
+    "train_max_t": 35,
+    "val_max_t": 45,
+    "test_max_t": 60
+  },
+  "s2_split": {
+    "val_trial_ids": [
+      7,
+      19,
+      11
+    ],
+    "test_trial_ids": [
+      9,
+      12,
+      18,
+      15
+    ]
+  },
+  "physics_paper": {
+    "A1": 0.0067,
+    "A3": 0.0068,
+    "B1": 0.0188,
+    "B2": 0.0195,
+    "C1": 0.0123,
+    "C2": 0.0122,
+    "C3": 0.0119
+  },
+  "physics_ls_no_leak": {
+    "A1": 0.0066541746938753605,
+    "A3": 0.0067519870274203204,
+    "B1": 0.01875609464887811,
+    "B2": 0.01944973722325523
+  }
+}

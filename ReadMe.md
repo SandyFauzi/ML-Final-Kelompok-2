@@ -16,13 +16,14 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 | File | Keterangan |
 |---|---|
 | `Prediksi_Ketinggian_Air_3_Tangki.ipynb` | Notebook utama kelompok untuk analisis data, perbandingan model, dan evaluasi |
-| `Bagian_Renita_Data_EDA_Skenario_Uji.ipynb` | Notebook Bagian 1–3 (Renita): pembersihan data, EDA lengkap (2.1–2.12 termasuk analisis fase transien & total/ketimpangan pompa), serta skenario pengujian S1 & S2 |
+| `EDA.ipynb` | Notebook Exploratory Data Analysis (EDA), pembersihan data, verifikasi fisika, dan konfigurasi skenario pengujian bersama (Renita) |
 | `Slide_Presentasi_Renita_Bagian_1_3.pptx` | Slide presentasi (2 slide) ringkasan Bagian 1–3: Data, EDA, Skenario Pengujian, dan Repository |
 | `ML_tradisional.ipynb` | Notebook pengembangan dan komparasi 5 model Machine Learning Tradisional (ARX-Poly, Polynomial Ridge, SVR, KNN, dan Gradient Boosting), lengkap dengan EDA inti, uji konsistensi persamaan fisika per tangki, dan perbandingan dengan DNN |
 | `DNN.ipynb` | Notebook pengembangan model Dense Neural Network (DNN), pemilihan hyperparameter multi-seed, dan perbandingan dengan LSTM |
 | `PINN.ipynb` | Notebook pengembangan model Physics-Informed Neural Network (PINN) |
 | `Three Tank System.csv` | Dataset mentah simulasi sistem tiga tangki |
 | `Three_Tank_System_Clean.csv` | Dataset bersih yang sudah dibuang baris kosongnya |
+| `results/eda_config.json` | Konfigurasi bersama (kolom, skenario pengujian, dan koefisien fisika) keluaran `EDA.ipynb` |
 | `results/metrik_ml_tradisional.csv` | Metrik evaluasi data uji untuk 5 model Machine Learning Tradisional |
 | `results/metrik_dnn.csv` | Metrik evaluasi multi-seed data uji untuk model DNN dan pembanding LSTM |
 

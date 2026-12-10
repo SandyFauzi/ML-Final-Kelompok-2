@@ -8,7 +8,7 @@ Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelaja
 |---|---|
 | `SandyFauzi` | Sandy Fauzi Amrulloh |
 | `alif24003` | Alif Aulia Rahman |
-| _(belum diisi)_ | Renita |
+| `renita24001` | Renita |
 | `nailasapariani` | Naila Tiara Sapariani |
 
 ## Isi Repository

@@ -1,5 +1,5 @@
 {
-  "clean_csv": "Three_Tank_System_Clean.csv",
+  "clean_csv": "data/Three_Tank_System_Clean.csv",
   "target_cols": [
     "h1_m",
     "h2_m",

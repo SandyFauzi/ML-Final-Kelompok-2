@@ -1,55 +1,252 @@
 # Analisis Komparatif Pembelajaran Mesin untuk Prediksi Ketinggian Air dalam Sistem 3 Wadah Air Terhubung
 
-Repository ini digunakan untuk pengerjaan Capstone Project Mata Kuliah Pembelajaran Mesin oleh **Kelompok 2**. Proyek ini bertujuan membandingkan kinerja beberapa pendekatan pembelajaran mesin untuk memprediksi ketinggian air pada tiga tangki yang saling terhubung (`h1_m`, `h2_m`, dan `h3_m`) secara bersamaan berdasarkan waktu dan masukan daya dua pompa. Kasus sistem tiga tangki ini sering ditemui pada pengelolaan *Waste Water Treatment*, karena aliran air antar tangki perlu dijaga agar tidak ada tangki yang melebihi kapasitasnya sehingga prediksi ketinggian air di masa depan menjadi penting.
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-PINN%20%7C%20DNN%20%7C%20LSTM-ee4c2c.svg)](https://pytorch.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Classic%20ML-f7931e.svg)](https://scikit-learn.org/)
+[![Kasus: Three-Tank System](https://img.shields.io/badge/kasus-Three--Tank%20System-0891b2.svg)](#data-dan-sistem)
 
-## Anggota Kelompok
+Capstone Project Mata Kuliah Pembelajaran Mesin, **Kelompok 2**, Fisika FMIPA Universitas Padjadjaran.
 
-| Akun | Nama Orang |
-|---|---|
-| `SandyFauzi` | Sandy Fauzi Amrulloh |
-| `alif24003` | Alif Aulia Rahman |
-| `renita24001` | Renita |
-| `nailasapariani` | Naila Tiara Sapariani |
+| Nama | NPM | Akun GitHub | Bagian |
+|:--|:--|:--|:--|
+| Renita | 140310240004 | `renita24001` | Data cleaning, EDA, dan test scenario |
+| Naila Tiara Sapariani | 140310240038 | `nailasapariani` | Classic Machine Learning |
+| Alif Aulia Rahman | 140310240053 | `alif24003` | DNN dan LSTM |
+| Sandy Fauzi Amrulloh | 140310240054 | `SandyFauzi` | Physics-Informed Neural Network (PINN) |
 
-## Isi Repository
+## Demonstrasi Visual
 
-| File | Keterangan |
-|---|---|
-| `Prediksi_Ketinggian_Air_3_Tangki.ipynb` | Notebook utama kelompok untuk analisis data, perbandingan model, dan evaluasi |
-| `Bagian_Renita_Data_EDA_Skenario_Uji.ipynb` | Notebook Bagian 1–3 (Renita): pembersihan data, EDA lengkap (2.1–2.12 termasuk analisis fase transien & total/ketimpangan pompa), serta skenario pengujian S1 & S2 |
-| `Slide_Presentasi_Renita_Bagian_1_3.pptx` | Slide presentasi (2 slide) ringkasan Bagian 1–3: Data, EDA, Skenario Pengujian, dan Repository |
-| `ML_tradisional.ipynb` | Notebook pengembangan dan komparasi 5 model Machine Learning Tradisional (ARX-Poly, Polynomial Ridge, SVR, KNN, dan Gradient Boosting), lengkap dengan EDA inti, uji konsistensi persamaan fisika per tangki, dan perbandingan dengan DNN |
-| `DNN.ipynb` | Notebook pengembangan model Dense Neural Network (DNN), pemilihan hyperparameter multi-seed, dan perbandingan dengan LSTM |
-| `PINN.ipynb` | Notebook pengembangan model Physics-Informed Neural Network (PINN) |
-| `Three Tank System.csv` | Dataset mentah simulasi sistem tiga tangki |
-| `Three_Tank_System_Clean.csv` | Dataset bersih yang sudah dibuang baris kosongnya |
-| `results/metrik_ml_tradisional.csv` | Metrik evaluasi data uji untuk 5 model Machine Learning Tradisional |
-| `results/metrik_dnn.csv` | Metrik evaluasi multi-seed data uji untuk model DNN dan pembanding LSTM |
+### Sistem yang dimodelkan
 
-## Gambaran Umum Pengerjaan
+Pompa 1 mengisi Tangki 1 dan Pompa 2 mengisi Tangki 3, sedangkan Tangki 2 hanya terisi lewat pipa penghubung. Animasi di bawah memakai data Trial 21 ($u_1 = 1$, $u_2 = 0$).
 
-Secara garis besar, masukan yang dipakai pada proyek ini adalah waktu serta daya Pompa 1 dan Pompa 2, lalu model diminta memprediksi ketinggian permukaan air pada ketiga tangki secara bersamaan. Tahapan yang dikerjakan di dalam repository ini meliputi:
+![Sistem tiga tangki](figures/sistem_tiga_tangki.gif)
 
-1. **Pemeriksaan, Pembersihan Data, EDA, dan Skenario Pengujian** (`Bagian_Renita_Data_EDA_Skenario_Uji.ipynb`): membersihkan 165 baris `NaN` pada waktu pecahan `x,5 s` (1.690 → 1.525 baris bersih untuk 25 percobaan × 61 detik), memverifikasi neraca massa total bebas kebocoran ($R^2 = 1{,}0000$), uji simetri & kelinearan ($t = 30\text{–}60\text{ s}$ deviasi maks $0{,}78\text{ mm}$), analisis fase transien ($0\text{–}25\text{ s}$) menuju *quasi-steady state*, serta korelasi total daya $(u_1+u_2)$ ($r = 0{,}99997$) dan ketimpangan $|u_1-u_2|$ ($r = 0{,}9248$). Data dibagi ke dalam **S1 (masa depan)** dan **S2 (kombinasi pompa baru)** tanpa *random split* agar bebas *data leakage*.
-2. **Pemodelan dan Perbandingan**: membandingkan minimal tiga kategori model sesuai instruksi proyek, yaitu:
-   - **Machine Learning Tradisional** (`ML_tradisional.ipynb`): memuat pembersihan data & EDA inti (verifikasi 25 percobaan, respons transien $t = 21\text{ s}$, serta pemeriksaan terpisah persamaan laju $dh_1/dt$, $dh_2/dt$, $dh_3/dt$), penyetelan hyperparameter, dan komparasi 5 model teratas, yaitu **ARX-Poly** (model autoregresif khusus *time series* yang memprediksi laju perubahan masing-masing tangki secara rekursif), **Polynomial Ridge**, **SVR** (kernel polinomial), **KNN**, dan **Gradient Boosting**. Pemilihan kelima model ini didasarkan pada karakter data sistem tiga tangki yang berupa deret waktu kontinu dan halus: pendekatan autoregresif, polinomial, dan kernel polinomial mampu menangkap interaksi waktu–pompa serta meneruskan tren secara halus, sementara KNN dan Gradient Boosting digunakan sebagai pembanding berbasis jarak dan *ensemble* pohon (menggantikan *Random Forest* yang kurang cocok untuk ekstrapolasi tren kontinu, serta tidak memakai *K-Means* karena merupakan metode *clustering* dan bukan regresi *multi-output*).
-   - **Neural Network** (Dense Neural Network).
-   - **Physics-Informed Neural Network (PINN)** yang menggabungkan data dengan persamaan konservasi massa, hukum Torricelli, dan kondisi awal sistem melalui *automatic differentiation*.
-3. **Evaluasi**: membandingkan akurasi prediksi serta konsistensi fisika dari masing-masing kategori model pada skenario pengujian yang ditetapkan.
+### Cara PINN belajar dari data dan physics
+
+Slope kurva prediksi dihitung dengan *automatic differentiation*, lalu dibandingkan dengan laju yang diminta persamaan tangki. Selisih keduanya menjadi *physics loss*, termasuk pada rentang waktu yang tidak punya data.
+
+![Loss PINN](figures/loss_pinn.gif)
+
+**Ilustrasi optimizer pada *loss landscape*** (landscape-nya ilustrasi, bukan loss asli):
+
+![Optimizer pada permukaan loss](figures/optimizer_permukaan_loss.gif)
+
+### Hasil utama
+
+**Perbandingan test RMSE semua model** (skala log, S1 kiri dan S2 kanan):
+
+![Perbandingan semua model](figures/perbandingan_semua_model.png)
+
+**Prediksi PINN terhadap test set:**
+
+![Prediksi PINN pada data uji](figures/pinn_prediksi_uji.png)
+
+## Ringkasan Proyek
+
+Proyek ini membandingkan beberapa pendekatan pembelajaran mesin untuk memprediksi ketinggian air $h_1$, $h_2$, dan $h_3$ pada tiga tangki yang saling terhubung. Masukannya adalah waktu $t$ serta daya Pompa 1 dan Pompa 2 ($u_1$, $u_2$), dan ketiga ketinggian diprediksi sekaligus (*multi-output*).
+
+Kasus tiga tangki ini sering ditemui pada pengolahan *Waste Water Treatment*. Aliran antartangki perlu dijaga agar tidak ada tangki yang melebihi kapasitasnya, sehingga kemampuan memprediksi ketinggian air di waktu berikutnya menjadi penting.
+
+Tiga kategori model dibandingkan dengan data dan pembagian skenario yang sama persis:
+
+| Kategori | Model | Notebook |
+|:--|:--|:--|
+| Classic Machine Learning | ARX-Poly (Time Series), Polynomial Ridge, SVR, KNN, Gradient Boosting | `ML_Classic.ipynb` |
+| Neural Network | DNN, dengan LSTM sebagai pembanding | `DNN.ipynb` |
+| Physics-Informed Neural Network | PINN Baseline, PINN Soft IC + L-BFGS, PINN Hard IC + L-BFGS | `PINN.ipynb` |
+
+Selain akurasi (RMSE, MAE, MaxAE, $R^2$), setiap model juga diperiksa *physics consistency*-nya lewat ODE residual dan *mass balance error*. Alasannya, model yang akurat pada titik data belum tentu menghasilkan kurva yang masuk akal secara fisis.
+
+## Data dan Sistem
+
+Dataset berasal dari simulasi sistem tiga tangki pada Workneh & Raptis (2025). Isinya 25 percobaan dengan kombinasi daya pompa $u_1, u_2 \in \{0; 0{,}25; 0{,}5; 0{,}75; 1\}$, masing-masing selama 61 detik.
+
+Pemeriksaan dan pembersihan data dilakukan di `EDA.ipynb`:
+
+1. `data/Three Tank System.csv` dibaca, lalu 165 baris `NaN` pada waktu pecahan `x,5 s` dibuang. Hasilnya 1.525 baris (25 percobaan × 61 detik), disimpan sebagai `data/Three_Tank_System_Clean.csv`.
+2. *Mass balance* total diverifikasi. Hasilnya $R^2 = 1{,}0000$, sehingga data dianggap bebas *leakage*.
+3. Simetri dan linearitas diuji pada $t = 30\text{–}60$ s, dengan deviasi maksimum 0,78 mm.
+4. Fase *transient* ($0\text{–}25$ s) menuju *quasi-steady state* dianalisis. Total daya $(u_1 + u_2)$ berkorelasi $r = 0{,}99997$, dan ketimpangan $|u_1 - u_2|$ berkorelasi $r = 0{,}9248$.
+
+![Rate kenaikan ketinggian](figures/eda_laju_kenaikan.png)
+
+## Skenario Pengujian
+
+Data tidak dibagi secara acak. Titik waktu yang berdekatan dalam satu percobaan nilainya hampir sama, sehingga *random split* akan membocorkan test set ke training set (*data leakage*). Karena itu dipakai dua skenario yang masing-masing menguji kemampuan berbeda:
+
+| Skenario | Train | Validation | Test | Yang diuji |
+|:--|:--|:--|:--|:--|
+| **S1 (Masa Depan)** | $t \le 35$ s, semua percobaan | $36\text{–}45$ s | $46\text{–}60$ s | *Time extrapolation* |
+| **S2 (Pompa Baru)** | 18 percobaan lainnya | Trial 7, 11, 19 | Trial 9, 12, 15, 18 | *Unseen* kombinasi pompa |
+
+Pembagian ini disimpan di `output/eda_config.json` dan dibaca oleh semua notebook, sehingga perbandingannya adil.
+
+![Skenario S1 dan S2](figures/eda_skenario_s1_s2.png)
+
+## Ringkasan Hasil Evaluasi Test Set
+
+Angka di bawah adalah rata-rata test metric lintas seed dari folder `output/`.
+
+| Skenario | Kategori | Model Teratas | RMSE (mm) | MaxAE (mm) | ODE Res (mm/s) | Training Time (s) |
+|---|---|---|---:|---:|---:|---:|
+| **S1 (Masa Depan)** | Classic ML | ARX-Poly (Time Series) | 0,529 | 2,538 | 0,250 | 0,052 |
+| **S1 (Masa Depan)** | PINN | PINN Soft IC + L-BFGS | 1,406 | 7,590 | 0,226 | 17,441 |
+| **S1 (Masa Depan)** | PINN | PINN Hard IC + L-BFGS | 1,445 | 7,029 | 0,253 | 18,949 |
+| **S1 (Masa Depan)** | Neural Network | DNN | 4,407 | 27,257 | 0,859 | 3,070 |
+| **S2 (Pompa Baru)** | PINN | PINN Soft IC + L-BFGS | 0,413 | 1,358 | 0,179 | 33,416 |
+| **S2 (Pompa Baru)** | Neural Network | DNN | 0,435 | 1,881 | 0,257 | 7,070 |
+| **S2 (Pompa Baru)** | Classic ML | ARX-Poly (Time Series) | 0,438 | 0,944 | 0,320 | 0,040 |
+
+Cara membaca tabel ini:
+
+- **S1:** ARX-Poly paling akurat, karena memakai nilai ketinggian pada detik sebelumnya sebagai masukan. Model lain hanya menerima $(t, u_1, u_2)$. Di antara model yang tidak melihat riwayat, PINN paling akurat dan ODE residual-nya paling kecil (0,226 mm/s).
+- **S2:** hampir semua model sudah di bawah 1 mm, dan PINN Soft IC + L-BFGS sedikit lebih unggul.
+- **LSTM** (S1 6,07 mm, S2 0,53 mm) tidak lebih baik dari DNN meskipun parameternya sekitar 40 kali lebih banyak (51.139 berbanding 1.283). Hal ini karena pompa bernilai konstan dalam satu percobaan, sehingga ingatan LSTM tidak banyak menolong.
+
+Tabel komparasi lengkap ada di Bagian 7.1 `PINN.ipynb`.
+
+## Cara Kerja Classic ML
+
+Kelima model dilatih dengan `scikit-learn`. Hyperparameter dipilih hanya memakai validation set, lalu model dilatih ulang pada gabungan train + validation dan diuji satu kali pada test set.
+
+| Model | Input → Output | Konfigurasi terpilih |
+|:--|:--|:--|
+| **ARX-Poly (Time Series)** | $[h_1, h_2, h_3]$ detik sebelumnya $+ [u_1, u_2] \to [\Delta h_1, \Delta h_2, \Delta h_3]$, diprediksi rekursif langkah demi langkah | `degree=3`, `alpha=1e-4` (S1) dan `1e-6` (S2) |
+| **Polynomial Ridge** | Polynomial expansion dari $[t/60, u_1, u_2] \to [h_1, h_2, h_3]$ | `degree=3` (S1) dan `degree=4` (S2), `alpha=0,01` |
+| **SVR** | `StandardScaler` $[t/60, u_1, u_2]$, kernel `poly`/`rbf` | `poly`, `C=0,1`, `epsilon=0,001` |
+| **KNN** | `StandardScaler` $[t/60, u_1, u_2]$ | Baseline non-parametrik berbasis jarak |
+| **Gradient Boosting** | $[t/60, u_1, u_2]$ | Ensemble pohon sampai 300 *estimators*, 3 seed |
+
+ARX-Poly menjadi yang terbaik di Classic ML karena strukturnya mengikuti bentuk ODE: perubahan ketinggian dihitung dari ketinggian sebelumnya dan daya pompa. Untuk pemetaan langsung $[t/60, u_1, u_2] \to [h_1, h_2, h_3]$ yang setara dengan input DNN dan PINN, model terbaiknya adalah Polynomial Ridge (S1 3,05 mm dan S2 0,58 mm).
+
+## Cara Kerja DNN dan LSTM
+
+**DNN** menerima input $[t/60, u_1, u_2]$ dan mengeluarkan $[h_1, h_2, h_3]$. Strukturnya sengaja dibuat sama dengan base network PINN, sehingga selisih akurasi DNN dan PINN mencerminkan pengaruh penambahan *physics loss*, bukan perbedaan arsitektur.
+
+- Activation `Tanh` dengan inisialisasi Xavier Normal, karena kurvanya halus dan bisa diturunkan, tidak patah-patah seperti `ReLU`.
+- Learning rate diturunkan dengan *Cosine Annealing* dari $\eta$ menuju $0{,}01\eta$.
+- Hyperparameter tuning dilakukan dalam dua tahap dengan 3 seed (`42, 7, 123`) dan 2.000 epoch:
+  1. Arsitektur `2×32`, `2×64`, `3×64`, dan `4×64` dibandingkan. Hasilnya `2×32` terbaik untuk S1 (validation RMSE 3,38 mm), sedangkan jaringan yang lebih besar melengkung menjauh di luar rentang data. Untuk S2 yang terbaik `3×64` (0,69 mm).
+  2. Optimizer `Adam`, `SGD` (momentum 0,9), dan `RMSprop` diuji pada learning rate `1e-2`, `1e-3`, dan `1e-4`. Adam dengan `lr = 0,01` terbaik di kedua skenario, dan konfigurasi ini juga dipakai sebagai titik awal tuning PINN.
+- Model final dilatih 4.000 epoch pada train + validation, lalu diuji pada test set.
+
+**LSTM** (2 layer × 64 hidden unit + linear head) dipakai sebagai baseline sekuensial. LSTM membaca urutan $[t/60, u_1, u_2]$ per trial. Jumlah parameternya 51.139, sekitar 40 kali lipat DNN S1 (1.283 parameter), tetapi test RMSE S1-nya justru lebih besar (6,07 mm dibanding 4,41 mm) dan lebih tidak stabil antar seed. Hal ini karena daya pompa konstan dalam satu trial, sehingga $h$ sudah cukup ditentukan oleh $(t, u_1, u_2)$ dan *memory* LSTM tidak banyak menolong.
+
+## Cara Kerja PINN
+
+PINN adalah jaringan saraf biasa yang menerima $(t/60, u_1, u_2)$ dan mengeluarkan $(h_1, h_2, h_3)$. Bedanya ada pada loss, karena loss PINN juga memberi penalti ketika kurvanya melanggar *governing equation* tangki. Urutan kerjanya sebagai berikut:
+
+1. Jaringan menerima waktu ternormalisasi $\tau = t/60$ dan daya kedua pompa, lalu mengeluarkan tiga ketinggian.
+2. Prediksi pada titik data dibandingkan dengan data asli, dan hasilnya menjadi $\mathcal{L}_\text{data}$.
+3. Pada setiap epoch diambil 512 *collocation points* acak di seluruh rentang $0\text{–}60$ s. Titik-titik ini tidak punya label (*unlabeled*).
+4. Turunan $dh/dt$ pada *collocation points* dihitung dengan *automatic differentiation* PyTorch. Karena waktunya dinormalisasi, turunan terhadap $\tau$ dibagi 60.
+5. Turunan itu dibandingkan dengan ruas kanan persamaan tangki, dan selisihnya menjadi *physics loss* $\mathcal{L}_\text{fisika}$.
+6. *Initial condition* $h(0) = 0{,}1$ m dijaga lewat $\mathcal{L}_{IC}$ (*Soft IC*), atau dikunci langsung pada bentuk output (*Hard IC*).
+7. Ketiga loss dijumlahkan dengan *weight* $\lambda$, lalu jaringan dilatih dengan Adam dan di-*fine-tune* dengan L-BFGS.
+
+$$\mathcal{L} = \mathcal{L}_\text{data} + \lambda\,\mathcal{L}_\text{fisika} + \lambda_{IC}\,\mathcal{L}_{IC}$$
+
+### Governing equations
+
+Persamaannya diturunkan dari *mass conservation* tiap tangki, dengan *flow rate* antartangki mengikuti hukum Torricelli:
+
+$$\frac{dh_1}{dt} = A_1 u_1 + B_1 f(h_2, h_1)$$
+
+$$\frac{dh_2}{dt} = -B_1 f(h_2, h_1) - B_2 f(h_2, h_3)$$
+
+$$\frac{dh_3}{dt} = A_3 u_2 + B_2 f(h_2, h_3)$$
+
+$$f(a, b) = \operatorname{sign}(a - b)\sqrt{|a - b|}$$
+
+Koefisien $A$ dan $B$ diambil dari paper. Di dalam loss, akar pada $f$ diganti dengan *smooth approximation* $\Delta h / (\Delta h^2 + \varepsilon^2)^{1/4}$ dengan $\varepsilon = 10^{-4}$, supaya gradiennya tidak meledak ketika $\Delta h \to 0$.
+
+**Leak term $C\sqrt{h}$ dibuat nol.** Pada data $t \le 45$ s, ODE error dengan $C = 0$ hanya 0,000013 m/s, sedangkan dengan nilai $C$ dari paper error-nya 0,004709 m/s, sekitar 371 kali lebih besar. Dengan *leak term*, $dh_1/dt$ malah menjadi negatif setelah sekitar $t = 7$ s, padahal data menunjukkan air terus naik.
+
+![Leak term check](figures/pinn_cek_kebocoran.png)
+
+### Pemilihan hyperparameter PINN
+
+- **Optimizer:** Adam dengan $\eta = 0{,}01$ menghasilkan validation RMSE terkecil pada S1 (2,27 mm) maupun S2 (0,61 mm). SGD dengan $\eta = 0{,}001$ paling lambat turun (37,01 mm).
+- **Physics weight $\lambda$:** disapu dari 0,001 sampai 50, dan kurvanya berbentuk U. Jika $\lambda$ terlalu kecil, fisika hampir diabaikan; jika terlalu besar, data yang diabaikan. Titik terbaiknya $\lambda = 1$ untuk S1 dan $\lambda = 0{,}1$ untuk S2.
+- **Initial condition dan L-BFGS:** tahap L-BFGS menurunkan error pada kedua jenis *initial condition*. *Hard IC* membuat $h(0)$ tepat 0,1 m, tetapi akurasinya sedikit lebih rendah dari *Soft IC*.
+
+![Sweep lambda](figures/pinn_sweep_lambda.png)
+
+![Ablasi Soft/Hard IC dan L-BFGS](figures/pinn_ablasi_ic_lbfgs.png)
+
+## Struktur Proyek
+
+```text
+ML-Final-Kelompok-2/
+├── ReadMe.md                          # dokumentasi proyek
+├── EDA.ipynb                          # 1. data cleaning, EDA, test scenario S1-S2
+├── ML_Classic.ipynb                   # 2. lima model Classic ML + ODE consistency check
+├── DNN.ipynb                          # 3. DNN multi-seed dan LSTM sebagai baseline
+├── PINN.ipynb                         # 4. PINN, tuning, ablation study, cross-category comparison
+├── data/
+│   ├── Three Tank System.csv          # raw data simulasi
+│   └── Three_Tank_System_Clean.csv    # clean data, 1.525 baris
+├── output/
+│   ├── eda_config.json                # shared config: path, kolom, skenario, koefisien
+│   ├── metrik_ml_classic.csv          # test metrics 5 model Classic ML
+│   ├── metrik_dnn.csv                 # test metrics DNN dan LSTM
+│   └── metrik_pinn.csv                # test metrics 3 varian PINN
+└── figures/                           # gambar dan animasi untuk README
+    ├── sistem_tiga_tangki.gif         # animasi sistem (Trial 21)
+    ├── loss_pinn.gif                  # animasi physics loss PINN
+    ├── optimizer_permukaan_loss.gif   # ilustrasi optimizer pada loss landscape
+    ├── eda_*.png                      # plot dari EDA.ipynb
+    ├── pinn_*.png                     # plot dari PINN.ipynb
+    └── perbandingan_semua_model.png   # cross-category comparison
+```
+
+Semua file metrik memakai kolom yang sama (`Skenario, Model, Seed, Param, Waktu_s, RMSE_mm, MAE_mm, MaxAE_mm, R2, RMSE_h1_mm, RMSE_h2_mm, RMSE_h3_mm, ODE_Res_mm_s`), sehingga bisa langsung digabung untuk perbandingan.
+
+## Kebutuhan Sistem
+
+- Python 3.10 atau lebih baru
+- Jupyter Notebook atau JupyterLab
+- GPU tidak wajib. Semua notebook bisa dijalankan di CPU, dan `PINN.ipynb` selesai sekitar 16 menit pada laptop Ryzen 5 4600H.
+
+Pasang pustaka utama:
+
+```bash
+pip install numpy pandas matplotlib scikit-learn torch jupyter
+```
 
 ## Cara Menjalankan
 
-Pastikan Python dan library utama berikut sudah terpasang:
+Jalankan notebook secara berurutan dari folder utama repository, karena notebook berikutnya membaca keluaran notebook sebelumnya:
+
+1. `EDA.ipynb` menghasilkan `data/Three_Tank_System_Clean.csv` dan `output/eda_config.json`.
+2. `ML_Classic.ipynb` dan `DNN.ipynb` menghasilkan `output/metrik_ml_classic.csv` dan `output/metrik_dnn.csv`.
+3. `PINN.ipynb` menghasilkan `output/metrik_pinn.csv` dan tabel *cross-category comparison*. Notebook ini perlu dijalankan paling akhir.
+
+Untuk menjalankan semuanya tanpa membuka Jupyter:
 
 ```bash
-pip install numpy pandas matplotlib scikit-learn torch
+jupyter nbconvert --to notebook --execute --inplace EDA.ipynb
+jupyter nbconvert --to notebook --execute --inplace ML_Classic.ipynb
+jupyter nbconvert --to notebook --execute --inplace DNN.ipynb
+jupyter nbconvert --to notebook --execute --inplace PINN.ipynb
 ```
 
-Setelah itu, buka notebook `.ipynb` yang ingin dijalankan menggunakan VS Code, Jupyter Notebook, atau Google Colab pada folder utama repository ini, lalu jalankan sel secara berurutan.
+## Evaluation Metrics
 
-## Status Pengerjaan
+| Metrik | Arti |
+|:--|:--|
+| RMSE, MAE (mm) | Rata-rata prediction error ketiga tangki pada test set |
+| MaxAE (mm) | Error terbesar pada satu titik (*worst case*) |
+| $R^2$ | Proporsi variance data yang bisa dijelaskan model |
+| ODE Res (mm/s) | Selisih *rate of change* prediksi dengan rate dari *governing equation*. Koefisien yang dipakai adalah hasil *least squares* yang sama untuk semua notebook, sehingga angkanya bisa dibandingkan antar-model. |
+| Mass balance error (mm/s) | Selisih perubahan total volume air prediksi dengan *inflow* dari pompa |
 
-Repository ini masih dalam tahap pengerjaan dan penyempurnaan oleh masing-masing anggota kelompok. Ringkasan hasil akhir dan kesimpulan akan dilengkapi pada `ReadMe.md` setelah seluruh eksperimen dan penggabungan notebook selesai dilakukan.
+## Limitations
+
+- PINN pada S1 masih kalah dari ARX-Poly. Hal ini wajar karena ARX-Poly melihat riwayat ketinggian, sedangkan PINN hanya melihat $(t, u_1, u_2)$.
+- Semua varian PINN masih memperkirakan Trial 25 terlalu rendah menjelang $t = 60$ s. Pada S1, error *Soft IC* tumbuh lebih cepat dan disalip *Hard IC* setelah sekitar $t = 56$ s.
+- Data berasal dari simulasi tanpa *noise* dan tanpa *leakage*, sehingga hasilnya belum tentu sama jika diterapkan pada sistem tangki fisik.
 
 ## Rujukan
 

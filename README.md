@@ -181,7 +181,7 @@ Koefisien $A$ dan $B$ diambil dari paper. Di dalam loss, akar pada $f$ diganti d
 
 ```text
 ML-Final-Kelompok-2/
-├── ReadMe.md                          # dokumentasi proyek
+├── README.md                          # dokumentasi proyek
 ├── EDA.ipynb                          # 1. data cleaning, EDA, test scenario S1-S2
 ├── ML_Classic.ipynb                   # 2. lima model Classic ML + ODE consistency check
 ├── DNN.ipynb                          # 3. DNN multi-seed dan LSTM sebagai baseline

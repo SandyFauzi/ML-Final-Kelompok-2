@@ -67,7 +67,7 @@ Dataset berasal dari simulasi sistem tiga tangki pada Workneh & Raptis (2025). I
 Pemeriksaan dan pembersihan data dilakukan di `EDA.ipynb`:
 
 1. `data/Three Tank System.csv` dibaca, lalu 165 baris `NaN` pada waktu pecahan `x,5 s` dibuang. Hasilnya 1.525 baris (25 percobaan × 61 detik), disimpan sebagai `data/Three_Tank_System_Clean.csv`.
-2. *Mass balance* total diverifikasi. Hasilnya $R^2 = 1{,}0000$, sehingga data dianggap bebas *leakage*.
+2. *Mass balance* total diverifikasi. Hasilnya $R^2 = 1{,}0000$, sehingga sistem tangki pada dataset dipastikan bebas *water leakage* (tanpa kebocoran air, $C = 0$).
 3. Simetri dan linearitas diuji pada $t = 30\text{–}60$ s, dengan deviasi maksimum 0,78 mm.
 4. Fase *transient* ($0\text{–}25$ s) menuju *quasi-steady state* dianalisis. Total daya $(u_1 + u_2)$ berkorelasi $r = 0{,}99997$, dan ketimpangan $|u_1 - u_2|$ berkorelasi $r = 0{,}9248$.
 
@@ -90,20 +90,20 @@ Pembagian ini disimpan di `output/eda_config.json` dan dibaca oleh semua noteboo
 
 Angka di bawah adalah rata-rata test metric lintas seed dari folder `output/`.
 
-| Skenario | Kategori | Model Teratas | RMSE (mm) | MaxAE (mm) | ODE Res (mm/s) | Training Time (s) |
-|---|---|---|---:|---:|---:|---:|
-| **S1 (Masa Depan)** | Classic ML | ARX-Poly (Time Series) | 0,529 | 2,538 | 0,250 | 0,052 |
-| **S1 (Masa Depan)** | PINN | PINN Soft IC + L-BFGS | 1,406 | 7,590 | 0,226 | 17,441 |
-| **S1 (Masa Depan)** | PINN | PINN Hard IC + L-BFGS | 1,445 | 7,029 | 0,253 | 18,949 |
-| **S1 (Masa Depan)** | Neural Network | DNN | 4,407 | 27,257 | 0,859 | 3,070 |
-| **S2 (Pompa Baru)** | PINN | PINN Soft IC + L-BFGS | 0,413 | 1,358 | 0,179 | 33,416 |
-| **S2 (Pompa Baru)** | Neural Network | DNN | 0,435 | 1,881 | 0,257 | 7,070 |
-| **S2 (Pompa Baru)** | Classic ML | ARX-Poly (Time Series) | 0,438 | 0,944 | 0,320 | 0,040 |
+| Skenario | Kategori | Model Teratas | Input | RMSE (mm) | MaxAE (mm) | ODE Res (mm/s) | Training Time (s) |
+|---|---|---|---|---:|---:|---:|---:|
+| **S1 (Masa Depan)** | Classic ML | ARX-Poly (Time Series) | $h(t-1), u$ | 0,529 | 2,538 | 0,250 | 0,052 |
+| **S1 (Masa Depan)** | PINN | PINN Soft IC + L-BFGS | $t, u$ | 1,406 | 7,590 | 0,226 | 17,441 |
+| **S1 (Masa Depan)** | PINN | PINN Hard IC + L-BFGS | $t, u$ | 1,445 | 7,029 | 0,253 | 18,949 |
+| **S1 (Masa Depan)** | Neural Network | DNN | $t, u$ | 4,407 | 27,257 | 0,859 | 3,070 |
+| **S2 (Pompa Baru)** | PINN | PINN Soft IC + L-BFGS | $t, u$ | 0,413 | 1,358 | 0,179 | 33,416 |
+| **S2 (Pompa Baru)** | Neural Network | DNN | $t, u$ | 0,435 | 1,881 | 0,257 | 7,070 |
+| **S2 (Pompa Baru)** | Classic ML | ARX-Poly (Time Series) | $h(t-1), u$ | 0,438 | 0,944 | 0,320 | 0,040 |
 
 Cara membaca tabel ini:
 
-- **S1:** ARX-Poly paling akurat, karena memakai nilai ketinggian pada detik sebelumnya sebagai input. Model lain hanya menerima $(t, u_1, u_2)$. Di antara model yang tidak melihat riwayat, PINN paling akurat dan ODE residual-nya paling kecil (0,226 mm/s).
-- **S2:** hampir semua model sudah di bawah 1 mm, dan PINN Soft IC + L-BFGS sedikit lebih unggul.
+- **S1:** ARX-Poly paling akurat karena menggunakan *recursive rollout* mulai dari $h(45)$ pada akhir *fit set* ($t \le 45$ s, tanpa menyentuh *test set* $46\text{–}60$ s), sedangkan model lain memetakan langsung dari $(t, u_1, u_2)$. Di antara model *direct mapping* yang tidak memakai riwayat $h(t-1)$, PINN paling akurat (1,406 mm) dengan ODE residual terkecil (0,226 mm/s).
+- **S2:** hampir semua model sudah di bawah 1 mm, dan PINN Soft IC + L-BFGS paling rendah (0,413 mm). Pada skenario ini, ARX-Poly memulai *rollout* dari kondisi awal seragam $h(0) = 0{,}1$ m yang juga diketahui PINN.
 - **LSTM** (S1 6,07 mm, S2 0,53 mm) tidak lebih baik dari DNN meskipun parameternya sekitar 40 kali lebih banyak (51.139 berbanding 1.283). Hal ini karena pompa bernilai konstan dalam satu percobaan, sehingga *memory* LSTM tidak banyak menolong.
 
 Tabel komparasi lengkap ada di Bagian 7.1 `PINN.ipynb`.
@@ -246,14 +246,15 @@ jupyter nbconvert --to notebook --execute --inplace PINN.ipynb
 | RMSE, MAE (mm) | Rata-rata prediction error ketiga tangki pada test set |
 | MaxAE (mm) | Error terbesar pada satu titik (*worst case*) |
 | $R^2$ | Proporsi variance data yang bisa dijelaskan model |
-| ODE Res (mm/s) | Selisih *rate of change* prediksi dengan rate dari *governing equation*. Koefisien yang dipakai adalah hasil *least squares* yang sama untuk semua notebook, sehingga angkanya bisa dibandingkan antar-model. |
+| ODE Res (mm/s) | Selisih *rate of change* prediksi terhadap *governing equations*. Evaluasi *post-hoc* memakai satu set koefisien *least squares* (`physics_ls_no_leak`) dari *fit set* S1 ($t \le 45$ s) untuk semua notebook agar konsisten. Koefisien ini tidak dipakai saat training model (PINN memakai koefisien tetap Tabel 1 paper) dan tidak memengaruhi metrik RMSE, MAE, MaxAE, maupun $R^2$. |
 | Mass balance error (mm/s) | Selisih perubahan total volume air prediksi dengan *inflow* dari pompa |
 
 ## Limitations
 
-- PINN pada S1 masih kalah dari ARX-Poly. Hal ini wajar karena ARX-Poly melihat riwayat ketinggian, sedangkan PINN hanya melihat $(t, u_1, u_2)$.
-- Semua varian PINN masih memperkirakan Trial 25 terlalu rendah menjelang $t = 60$ s. Pada S1, error *Soft IC* tumbuh lebih cepat dan disalip *Hard IC* setelah sekitar $t = 56$ s.
-- Data berasal dari simulasi tanpa *noise* dan tanpa *leakage*, sehingga hasilnya belum tentu sama jika diterapkan pada sistem tangki fisik.
+- **Perbedaan input antar-model:** PINN pada S1 masih kalah dari ARX-Poly karena ARX-Poly memakai *state* sebelumnya $h(t-1)$ secara rekursif (dimulai dari $h(45)$), sedangkan DNN, LSTM, dan PINN hanya menerima $(t, u_1, u_2)$. Keunggulan ARX-Poly di S1 mencerminkan struktur *autoregressive*-nya, bukan semata perbedaan algoritma.
+- **Kalibrasi *post-hoc* ODE residual S2:** Koefisien `physics_ls_no_leak` yang dipakai bersama untuk menghitung `ODE Res` diestimasi dari *fit set* S1 ($t \le 45$ s pada seluruh 25 percobaan, termasuk potongan awal 4 trial uji S2). Koefisien ini tidak dipakai saat training maupun perhitungan RMSE/MAE/$R^2$. Pengecekan ulang memakai *fit set* S2 murni (21 percobaan tanpa trial uji S2) hanya menggeser koefisien maksimum 0,18%, sehingga peringkat dan kesimpulan evaluasi tetap sama.
+- **Trial 25 dan horizon waktu:** Semua varian PINN masih memperkirakan Trial 25 terlalu rendah menjelang $t = 60$ s. Pada S1, error *Soft IC* tumbuh lebih cepat dan disalip *Hard IC* setelah sekitar $t = 56$ s.
+- **Data simulasi:** Dataset berasal dari simulasi tanpa *noise* sensor dan tanpa *water leakage* ($C = 0$), sehingga hasilnya belum tentu sama ketika diterapkan pada sistem tangki fisik.
 
 ## Rujukan
 

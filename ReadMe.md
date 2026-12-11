@@ -22,15 +22,17 @@ Pompa 1 mengisi Tangki 1 dan Pompa 2 mengisi Tangki 3, sedangkan Tangki 2 hanya 
 
 ![Sistem tiga tangki](figures/sistem_tiga_tangki.gif)
 
-### Cara PINN belajar dari data dan physics
+### Animasi ML Tradisional (5 model)
 
-Slope kurva prediksi dihitung dengan *automatic differentiation*, lalu dibandingkan dengan laju yang diminta persamaan tangki. Selisih keduanya menjadi *physics loss*, termasuk pada rentang waktu yang tidak punya data.
+Panel 2×2 di bawah merangkum cara kerja kelima model Classic ML memakai data bersih yang sama: langkah rekursif tiap detik pada ARX-Poly, pengaruh derajat dan penalti L2 pada Polynomial Ridge, pita toleransi $\varepsilon$ beserta perbandingan kernel RBF dan polinomial pada SVR, serta jarak Manhattan KNN dan koreksi residual pohon GBDT yang mendatar lewat $t = 45$ s.
 
-![Loss PINN](figures/loss_pinn.gif)
+![Animasi lima model ML Tradisional](figures/animasi_classic_ml.gif)
 
-**Ilustrasi optimizer pada *loss landscape*** (landscape-nya ilustrasi, bukan loss asli):
+### Animasi Neural Network (DNN, LSTM) dan PINN
 
-![Optimizer pada permukaan loss](figures/optimizer_permukaan_loss.gif)
+Panel berikutnya menampilkan cara kerja DNN dan perbandingan ukuran jaringannya, rantai waktu LSTM, perhitungan *physics loss* PINN lewat *automatic differentiation* pada titik tanpa data, serta ilustrasi lintasan optimizer SGD, Adam, dan L-BFGS pada permukaan loss 3D (permukaannya bersifat ilustrasi, bukan loss asli). Video utuh 1080p yang memuat seluruh model secara berurutan tersedia di [`animasi/Animasi_Semua_Model_ML_Kelompok2_1080p.mp4`](animasi/Animasi_Semua_Model_ML_Kelompok2_1080p.mp4).
+
+![Animasi DNN, LSTM, dan PINN](figures/animasi_nn_pinn.gif)
 
 ### Hasil utama
 
@@ -192,10 +194,15 @@ ML-Final-Kelompok-2/
 │   ├── metrik_ml_classic.csv          # test metrics 5 model Classic ML
 │   ├── metrik_dnn.csv                 # test metrics DNN dan LSTM
 │   └── metrik_pinn.csv                # test metrics 3 varian PINN
+├── ppt/                               # salindia presentasi final kelompok
+│   ├── PPT ML Kelompok 2 Final.pptx   # slide presentasi 42 halaman beserta 11 klip animasi
+│   └── PPT ML Kelompok 2 Final.pdf    # versi PDF presentasi final
+├── animasi/                           # video animasi Manim 3Blue1Brown bergaya PPT
+│   └── Animasi_Semua_Model_ML_Kelompok2_1080p.mp4
 └── figures/                           # gambar dan animasi untuk README
-    ├── sistem_tiga_tangki.gif         # animasi sistem (Trial 21)
-    ├── loss_pinn.gif                  # animasi physics loss PINN
-    ├── optimizer_permukaan_loss.gif   # ilustrasi optimizer pada loss landscape
+    ├── sistem_tiga_tangki.gif         # animasi sistem (Trial 21, gaya PPT)
+    ├── animasi_classic_ml.gif         # panel 2x2 animasi 5 model Classic ML
+    ├── animasi_nn_pinn.gif            # panel 2x2 animasi DNN, LSTM, dan PINN
     ├── eda_*.png                      # plot dari EDA.ipynb
     ├── pinn_*.png                     # plot dari PINN.ipynb
     └── perbandingan_semua_model.png   # cross-category comparison
